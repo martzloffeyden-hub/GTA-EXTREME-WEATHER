@@ -1,0 +1,84 @@
+{
+  "name": "Extreme Weather",
+  "repo": "GTA-EXTREME-WEATHER",
+  "assembly": "ExtremeWeather",
+  "category": "spectacle",
+  "tagline": "Named hurricanes and EF0-EF5 tornadoes with real wind, surge and city fallout",
+  "summary": "A hurricane season for Los Santos: named storms are announced by advisories, make landfall with rain bands, a roaring eyewall, a calm eye and wind from the other side. Tornadoes pull in and throw cars, people and debris, while the sea floods the coast and the city evacuates, boards up and loses power.",
+  "highlights": [
+    "Real vortex wind model: eyewall, calm eye, reversed wind on the back wall, weakening over land",
+    "EF0-EF5 tornadoes with suction, updraft and thrown debris, also spawned by hurricane rain bands",
+    "Real sea rise: the game's own water rectangles are raised and spill into the streets (self-disabling)",
+    "Evacuation jams, boarded windows, power cuts, fallen palms and an aftermath report",
+    "Map palms lean downwind and sway with gusts; wind pushes vehicles, debris and NPCs",
+    "Hand-over flags let Reality Engine V give up weather, wind and crowd during the storm"
+  ],
+  "how_it_works": "The storm is simulated in virtual kilometres (Los Santos at the origin) and advanced with a time compression. Each tick, StormRules (pure, tested) gives the vortex wind, rain, surge and stage at the player; HurricaneScript posts bulletins, sets game weather and applies forces from HurricaneForces and Tornado to nearby entities. SeaLevel validates and edits GTA's water-rectangle array in memory and restores it afterwards. Shield keeps the player collision-proof while the storm is near.",
+  "controls": [
+    { "keys": "Ctrl+N", "action": "Start a hurricane; press again to speed it up x6; again to end it" },
+    { "keys": "Ctrl+B", "action": "Spawn a demo tornado in front of you (EF0, then EF1 up to EF5)" }
+  ],
+  "requirements": [
+    { "name": "ScriptHookVDotNet 3", "version": "3.7.0 nightly (built against nightly.188)", "required": true },
+    { "name": "Reality Engine V", "version": "optional, reads the hand-over flags", "required": false }
+  ],
+  "config": [
+    { "section": "General", "key": "Enabled", "default": "true", "description": "Master switch" },
+    { "section": "General", "key": "Notifications", "default": "true", "description": "Show bulletins and alerts" },
+    { "section": "General", "key": "Hud", "default": "true", "description": "Info block on the left (hurricane, wind, rain, eye, shelter, tornado)" },
+    { "section": "General", "key": "WindAffectsPlayer", "default": "false", "description": "Wind pushes, slows and knocks down the player and pushes the player's car" },
+    { "section": "Season", "key": "Enabled", "default": "true", "description": "Automatic June-November season (peak September, by game date)" },
+    { "section": "Season", "key": "FrequencyMultiplier", "default": "1.0", "description": "Multiplier on the formation chance" },
+    { "section": "Storm", "key": "TimeCompression", "default": "75", "description": "75 = one storm hour passes in 48 s; higher = shorter storm" },
+    { "section": "Storm", "key": "StartDistanceKm", "default": "520", "description": "Virtual distance at which a storm forms" },
+    { "section": "Wind", "key": "MaxDebris", "default": "18", "description": "Maximum flying debris objects" },
+    { "section": "Wind", "key": "BendPalms", "default": "true", "description": "Map palms lean and sway in the wind" },
+    { "section": "Wind", "key": "MaxPalmLean", "default": "45", "description": "Maximum palm lean in degrees (reached around 55 m/s)" },
+    { "section": "Coast", "key": "StormSurge", "default": "true", "description": "Giant waves and drowned engines on the low coast" },
+    { "section": "Coast", "key": "RealFlood", "default": "true", "description": "Raise the game's real water so it floods streets near you (disables itself if the build does not match)" },
+    { "section": "Coast", "key": "FloodReachMeters", "default": "400", "description": "Maximum distance the sea can enter inland from the beach" },
+    { "section": "City", "key": "Evacuation", "default": "true", "description": "Coastal evacuation and freeway jams" },
+    { "section": "City", "key": "BoardUpWindows", "default": "true", "description": "Shopkeepers board up windows" },
+    { "section": "City", "key": "MaxBoards", "default": "24", "description": "Maximum boards spawned" },
+    { "section": "City", "key": "AftermathMinutes", "default": "8", "description": "Aftermath length in real minutes (fallen palms, debris)" },
+    { "section": "Tornado", "key": "Enabled", "default": "true", "description": "Enable tornadoes" },
+    { "section": "Tornado", "key": "HurricaneTornadoesPerMinute", "default": "0.25", "description": "Weak (EF0-EF2) tornadoes spun up in a hurricane's rain bands" },
+    { "section": "Tornado", "key": "SupercellChancePerDay", "default": "0.04", "description": "Chance per game day of a supercell tornado (April-July)" },
+    { "section": "Keys", "key": "Hurricane", "default": "Control+N", "description": "Start / speed up / end a hurricane" },
+    { "section": "Keys", "key": "Tornado", "default": "Control+B", "description": "Demo tornado" }
+  ],
+  "bus": {
+    "publishes": [
+      { "key": "LS_WEATHER_OVERRIDE", "type": "bool", "meaning": "True while a storm or tornado runs: weather and wind belong to Extreme Weather" },
+      { "key": "LS_POPULATION_OVERRIDE", "type": "bool", "meaning": "True from the hurricane Warning stage: the storm decides who is outside" }
+    ],
+    "reads": []
+  },
+  "tests": { "count": 72, "bench": "tests/StormTests.cs", "what": "StormRules physics: categories and pressure, vortex wind field, rain, surge, drag and side push, EF scale and climatology, tornado velocity, season odds, sea-spill geometry, palm lean." },
+  "stats": { "cs_lines": 2100, "source_files": 9 },
+  "status": { "level": "loaded", "evidence": "ExtremeWeather.log shows 4 INIT lines over 2026-11-14 and 2026-11-15 and no errors; no storm event lines are logged, so the full storm sequence is not confirmed in logs." },
+  "compat": { "legacy": "supported", "enhanced_compile": "fails: GTA.Prop.Create missing", "enhanced_runtime": "untested" },
+  "player_safety": "Default WindAffectsPlayer = false: the storm hurts NPCs only. Shield.cs makes the player and the current car collision-proof while a storm is near, and clears the proof only if it set it. Drowned-engine damage skips the player's car.",
+  "limitations": [
+    "Full storm sequence not confirmed in logs",
+    "RealFlood depends on a memory pattern for one game build; it disables itself on mismatch",
+    "Legacy SHVDN3 only (Enhanced compile fails on GTA.Prop.Create)",
+    "Interiors are not simulated"
+  ],
+  "roadmap": [
+    "Validate a full storm in game and tune the stage timings",
+    "Enhanced SHVDN support for the prop spawn call"
+  ],
+  "history": [
+    { "date": "2026-11-14", "event": "First load logged in game (ExtremeWeather 1.0)" },
+    { "date": "2026-11-15", "event": "Three more game sessions logged" }
+  ],
+  "human_contributions": [
+    "The project owner asked for storms that never hurt the player: WindAffectsPlayer defaults to false and the Shield makes the player and car collision-proof",
+    "The project owner wanted Reality Engine V to hand over weather, wind and crowd during storms, hence the two override flags"
+  ],
+  "source_matched": "ExtremeWeather.dll in the project folder has the same SHA-256 as the copy kept in the profile manager's Desactives folder (1B3C1AA7...); the source is the project's src folder",
+  "excluded": [
+    "ExtremeWeather.dll, INSTALL/ROLLBACK scripts and the build report (generated or installer files)"
+  ]
+}

@@ -1,0 +1,25 @@
+Extreme Weather 1.0.0 - install
+
+Named hurricanes and EF0-EF5 tornadoes with real wind, surge and city fallout
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - Reality Engine V optional, reads the hand-over flags (optional)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/ExtremeWeather.dll
+     scripts/ExtremeWeather.ini
+  3. Start story mode.
+
+CONTROLS
+  Ctrl+N                 Start a hurricane; press again to speed it up x6; again to end it
+  Ctrl+B                 Spawn a demo tornado in front of you (EF0, then EF1 up to EF5)
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-EXTREME-WEATHER
